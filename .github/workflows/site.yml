@@ -1,0 +1,74 @@
+# Deploys the marketing site in site/ to Azure Static Web Apps.
+# Pushes to main go to production (spectavi.cyclebyte.dev). Pull requests get a
+# temporary preview URL that is removed when the PR closes.
+#
+# Needs one repository secret: AZURE_STATIC_WEB_APPS_API_TOKEN, the deployment
+# token from Azure portal > your Static Web App > Overview > Manage deployment token.
+name: site
+
+on:
+  push:
+    branches: [main]
+    paths: ["site/**", ".github/workflows/site.yml"]
+  pull_request:
+    types: [opened, synchronize, reopened, closed]
+    branches: [main]
+    paths: ["site/**", ".github/workflows/site.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pull-requests: write
+
+concurrency:
+  group: site-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    if: github.event_name != 'pull_request' || github.event.action != 'closed'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check the deployment token is set
+        env:
+          TOKEN: ${{ secrets.AZURE_STATIC_WEB_APPS_API_TOKEN }}
+        run: |
+          if [ -z "$TOKEN" ]; then
+            echo "::error::Add the repository secret AZURE_STATIC_WEB_APPS_API_TOKEN (Azure portal > Static Web App > Manage deployment token)."
+            exit 1
+          fi
+
+      - name: Check links and files
+        run: |
+          test -f site/index.html
+          test -f site/404.html
+          python3 -m json.tool site/staticwebapp.config.json > /dev/null
+          # every local href/src in the pages must exist
+          grep -ohE '(href|src)="/[^"#]*"' site/*.html | sed -E 's/.*="\/([^"]*)"/\1/' | sort -u | while read -r f; do
+            [ -z "$f" ] && continue
+            test -e "site/$f" || { echo "::error::Missing file site/$f"; exit 1; }
+          done
+
+      - name: Deploy to Azure Static Web Apps
+        uses: Azure/static-web-apps-deploy@v1
+        with:
+          azure_static_web_apps_api_token: ${{ secrets.AZURE_STATIC_WEB_APPS_API_TOKEN }}
+          repo_token: ${{ secrets.GITHUB_TOKEN }}
+          action: upload
+          app_location: site
+          output_location: ""
+          skip_app_build: true
+          skip_api_build: true
+
+  close-preview:
+    if: github.event_name == 'pull_request' && github.event.action == 'closed'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Remove the PR preview environment
+        uses: Azure/static-web-apps-deploy@v1
+        with:
+          azure_static_web_apps_api_token: ${{ secrets.AZURE_STATIC_WEB_APPS_API_TOKEN }}
+          action: close
+          app_location: site
