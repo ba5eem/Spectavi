@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://spectavi.cyclebyte.dev/sitemap.xml
