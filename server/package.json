@@ -1,0 +1,31 @@
+{
+  "name": "spectavi-server",
+  "version": "1.0.0",
+  "description": "Tap a building or ship on the camera view and identify it. Node + PostGIS.",
+  "scripts": {
+    "dev": "tsx watch src/server.ts",
+    "start": "tsx src/server.ts",
+    "build": "tsc -p .",
+    "typecheck": "tsc -p . --noEmit",
+    "test": "vitest run",
+    "db:schema": "psql \"$DATABASE_URL\" -f db/schema.sql",
+    "db:enrich": "psql \"$DATABASE_URL\" -f db/enrich.sql"
+  },
+  "author": "",
+  "license": "UNLICENSED",
+  "dependencies": {
+    "fastify": "^5.12.8",
+    "pg": "^8.23.1",
+    "ws": "^8.23.1"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.11",
+    "@types/pg": "^8.23.1",
+    "@types/ws": "^8.18.2",
+    "tsx": "^4.23.15",
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.2"
+  },
+  "type": "module",
+  "private": true
+}
