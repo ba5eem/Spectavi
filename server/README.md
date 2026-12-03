@@ -33,6 +33,7 @@ needs no Apple or Google visual positioning coverage.
 | Method | Path | What it does |
 | --- | --- | --- |
 | `POST` | `/identify` | `{ lat, lon, headingDeg, pitchDeg?, headingSigmaDeg?, eyeHeightM?, maxDistanceM?, include? }` → `{ buildings[], ships[] }` |
+| `GET` | `/nearby?lat&lon&radiusM?&shipRadiusM?&limit?` | Named buildings (largest first) and recent ships around the user, with bearing, distance and colour band, for drawing markers |
 | `POST` | `/calibrate` | `{ lat, lon, buildingId, measuredHeadingDeg }` → `{ trueBearingDeg, offsetDeg }` |
 | `GET` | `/buildings/:id` | Footprint as GeoJSON with name and height |
 | `GET` | `/health` | Database check |

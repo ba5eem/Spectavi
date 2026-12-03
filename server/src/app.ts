@@ -1,6 +1,7 @@
 import Fastify from 'fastify';
 import type pg from 'pg';
 import { calibrate, identify } from './identify.js';
+import { nearby } from './nearby.js';
 
 const identifySchema = {
   body: {
@@ -34,6 +35,21 @@ const calibrateSchema = {
   },
 } as const;
 
+const nearbySchema = {
+  querystring: {
+    type: 'object',
+    required: ['lat', 'lon'],
+    additionalProperties: false,
+    properties: {
+      lat: { type: 'number', minimum: -90, maximum: 90 },
+      lon: { type: 'number', minimum: -180, maximum: 180 },
+      radiusM: { type: 'number', minimum: 50, maximum: 10000 },
+      shipRadiusM: { type: 'number', minimum: 50, maximum: 50000 },
+      limit: { type: 'integer', minimum: 1, maximum: 200 },
+    },
+  },
+} as const;
+
 export function buildApp(pool: pg.Pool) {
   const app = Fastify({ logger: process.env.NODE_ENV !== 'test' });
 
@@ -43,6 +59,8 @@ export function buildApp(pool: pg.Pool) {
   });
 
   app.post('/identify', { schema: identifySchema }, async (req) => identify(pool, req.body as any));
+
+  app.get('/nearby', { schema: nearbySchema }, async (req) => nearby(pool, req.query as any));
 
   app.post('/calibrate', { schema: calibrateSchema }, async (req, reply) => {
     const out = await calibrate(pool, req.body as any);

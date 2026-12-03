@@ -1,0 +1,12 @@
+// Shared build settings for the Spectavi app.
+//
+// Personal values (your Apple team, a unique bundle id, your server) go in
+// Config/Local.xcconfig, which git ignores. Copy Local.xcconfig.example to start.
+
+// Defaults, overridden by Local.xcconfig.
+SPECTAVI_DEVELOPMENT_TEAM =
+SPECTAVI_BUNDLE_ID = io.github.ba5eem.spectavi
+// Host and port only: xcconfig treats "//" as a comment, so no "http://".
+SPECTAVI_SERVER_URL =
+
+#include? "Local.xcconfig"
