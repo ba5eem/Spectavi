@@ -40,6 +40,9 @@ jobs:
             exit 1
           fi
 
+      - name: Download the mockup photos
+        run: site/fetch-photos.sh
+
       - name: Check links and files
         run: |
           test -f site/index.html
