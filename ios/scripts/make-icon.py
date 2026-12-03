@@ -1,4 +1,4 @@
-"""Draws the Spectavi app icon: the three AISHUD range rings behind a crosshair.
+"""Draws the Spectavi app icon: three distance rings behind a crosshair.
 
 Run from the ios/ folder:  python3 scripts/make-icon.py
 Writes Spectavi/Assets.xcassets/AppIcon.appiconset/AppIcon.png (1024 x 1024).

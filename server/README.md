@@ -7,7 +7,7 @@ tap (position, compass heading, camera pitch) into a ranked list of the
 buildings and ships the user is most likely looking at, using free, open data.
 An iPhone client (Swift + ARKit) and a React web demo will call it.
 
-It descends from AISHUD, a 2022 patent-pending AR heads-up display for AIS ship
+It grew out of a 2022 patent-pending AR heads-up display for AIS ship
 data. Ships are still here, now from a free online AIS feed instead of a radio.
 
 ## How a tap is identified
@@ -22,7 +22,7 @@ data. Ships are still here, now from a free online AIS feed instead of a radio.
    roofs to the tower behind them. Rays vote with Gaussian weights.
 4. Ships within the horizon are ranked by angular offset from the heading.
 5. The response gives the top 3 of each, with a confidence and the original
-   AISHUD colour band (red < 1 mile, yellow 1-2, green 2-3).
+   distance colour band (red < 1 mile, yellow 1-2, green 2-3).
 
 Phone compasses drift, so `POST /calibrate` lets the user tap a building they
 know; it returns the offset to apply to later taps. This works anywhere and

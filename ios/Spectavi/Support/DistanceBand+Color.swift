@@ -2,7 +2,7 @@ import SpectaviKit
 import SwiftUI
 
 extension DistanceBand {
-    /// The original AISHUD palette.
+    /// Red, yellow and green by distance, as on a ship's range display.
     var color: Color {
         switch self {
         case .red: Color(red: 1.0, green: 0.27, blue: 0.23)

@@ -26,7 +26,7 @@ final class GeoTests: XCTestCase {
         XCTAssertEqual(Geo.angleDiff(180, 0), 180)
     }
 
-    func testDistanceBandsMatchAishud() {
+    func testDistanceBandsMatchServer() {
         XCTAssertEqual(DistanceBand(meters: 1000), .red)
         XCTAssertEqual(DistanceBand(meters: 1610), .yellow)
         XCTAssertEqual(DistanceBand(meters: 3300), .green)

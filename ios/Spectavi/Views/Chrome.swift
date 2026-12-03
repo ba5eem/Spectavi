@@ -43,7 +43,7 @@ struct StatusBar: View {
     }
 }
 
-/// Bottom of the screen: the AISHUD legend, layer toggles and settings.
+/// Bottom of the screen: the distance legend, layer toggles and settings.
 struct BottomBar: View {
     @Environment(AppModel.self) private var model
 

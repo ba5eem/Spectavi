@@ -36,3 +36,9 @@ struct ScreenMarker: Identifiable {
 
     var id: String { marker.id }
 }
+
+/// One edge of a selected building's wireframe, on screen.
+struct ScreenSegment {
+    let from: CGPoint
+    let to: CGPoint
+}

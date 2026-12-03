@@ -13,7 +13,7 @@ export interface NearbyRequest {
   lon: number;
   /** Search radius for buildings. Defaults to 2 km. */
   radiusM?: number;
-  /** Search radius for ships. Defaults to 3 miles, the outer AISHUD band. */
+  /** Search radius for ships. Defaults to 3 miles, the outer colour band. */
   shipRadiusM?: number;
   /** Most buildings to return, largest first. */
   limit?: number;

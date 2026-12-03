@@ -1,7 +1,7 @@
 # Spectavi for iPhone
 
 Point the camera at the skyline or the sea. Named buildings and live ships get
-labels, coloured by the original AISHUD distance bands: **red** under 1 mile,
+labels, coloured by distance: **red** under 1 mile,
 **yellow** 1 to 2, **green** 2 to 3. Tap a label for details, or tap anywhere
 else and the server works out what you are pointing at.
 
@@ -20,6 +20,7 @@ ARKit pose    ├─► place markers by bearing ◄──      and recent AIS s
  true north)  │
 tap ray ──────┴─► heading + pitch ───────────► POST /identify  PostGIS raycast
 landmark tap ───► measured heading ──────────► POST /calibrate compass offset
+selected building ► wireframe outline ◄─────── GET  /buildings/:id footprint
 ```
 
 - **Placement.** ARKit runs with `worldAlignment = .gravityAndHeading`, so its
@@ -35,6 +36,11 @@ landmark tap ───► measured heading ──────────► POS
   **Calibrate** if it names the building you meant. Apple's Location Anchors
   (VPS) would do this automatically but do not cover the Philippines, so this
   works anywhere.
+- **Selected building outline.** Tap a label or a result and the building gets
+  a glowing wireframe: its footprint (from `GET /buildings/:id`) extruded to
+  its height, with floor lines and corners, projected the same way as labels.
+  It is also a quick check of calibration: if the box sits beside the building,
+  calibrate.
 - **Ships** come from Open Waters AIS via the server and are moved along their
   reported course and speed between refreshes, so they glide instead of jump.
 - **Floor setting.** Tell it which floor you are on (Settings). From a 13th

@@ -89,6 +89,11 @@ public struct SpectaviClient: Sendable {
         try await post("identify", body: body)
     }
 
+    /// Footprint and details for one building, used to outline it on the camera view.
+    public func building(id: String) async throws -> BuildingDetail {
+        try await get("buildings/\(id)")
+    }
+
     public func calibrate(_ body: CalibrateRequest) async throws -> CalibrateResponse {
         try await post("calibrate", body: body)
     }

@@ -8,6 +8,7 @@ struct MarkerOverlay: View {
     var body: some View {
         ZStack(alignment: .topLeading) {
             Color.clear
+            BuildingOutlineView(segments: model.outlineSegments)
             ForEach(model.screenMarkers) { item in
                 MarkerPin(item: item)
                     .onTapGesture { model.selectedMarker = item.marker }
@@ -62,5 +63,24 @@ struct MarkerLabel: View {
         .frame(height: Self.height)
         .background(.ultraThinMaterial, in: Capsule())
         .overlay(Capsule().stroke(marker.band.color.opacity(0.8), lineWidth: 1))
+    }
+}
+
+/// Wireframe around the selected building: a soft glow under a crisp line.
+struct BuildingOutlineView: View {
+    let segments: [ScreenSegment]
+    private let color = Color(red: 0.35, green: 0.9, blue: 1.0)
+
+    var body: some View {
+        Canvas { context, _ in
+            var path = Path()
+            for s in segments {
+                path.move(to: s.from)
+                path.addLine(to: s.to)
+            }
+            context.stroke(path, with: .color(color.opacity(0.35)), style: StrokeStyle(lineWidth: 6, lineCap: .round))
+            context.stroke(path, with: .color(color), style: StrokeStyle(lineWidth: 1.5, lineCap: .round))
+        }
+        .allowsHitTesting(false)
     }
 }

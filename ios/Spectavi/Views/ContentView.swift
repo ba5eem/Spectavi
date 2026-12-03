@@ -32,8 +32,8 @@ struct ContentView: View {
         }
         .sheet(isPresented: $model.isShowingSettings) { SettingsView() }
         .sheet(isPresented: $model.isPickingLandmark) { LandmarkPicker() }
-        .sheet(item: $model.selectedMarker) { MarkerDetailSheet(marker: $0) }
-        .sheet(item: $model.tap) { TapResultSheet(tap: $0) }
+        .sheet(item: $model.selectedMarker, onDismiss: { model.clearHighlight() }) { MarkerDetailSheet(marker: $0) }
+        .sheet(item: $model.tap, onDismiss: { model.clearHighlight() }) { TapResultSheet(tap: $0) }
     }
 }
 

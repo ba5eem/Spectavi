@@ -12,7 +12,8 @@ struct TapResultSheet: View {
                 .navigationTitle("What's there")
                 .navigationBarTitleDisplayMode(.inline)
         }
-        .presentationDetents([.medium, .large])
+        .presentationDetents([.fraction(0.4), .large])
+        .presentationBackgroundInteraction(.enabled(upThrough: .fraction(0.4)))
     }
 
     @ViewBuilder private var content: some View {
@@ -33,7 +34,7 @@ struct TapResultSheet: View {
                         } header: {
                             Text("Buildings")
                         } footer: {
-                            Text("If one of these is what you tapped, calibrate on it to line the labels up.")
+                            Text("Tap a building to outline it. If it's the one you meant, swipe left to calibrate on it and line up every label.")
                         }
                     }
                     if !response.ships.isEmpty {
@@ -62,6 +63,9 @@ private struct BuildingHitRow: View {
         DetailRow(band: building.band, symbol: "building.2.fill", title: building.displayName,
                   subtitle: buildingSummary(heightM: building.heightM, levels: building.levels, source: building.source),
                   distanceM: building.distanceM, confidence: building.confidence)
+            .contentShape(Rectangle())
+            .onTapGesture { model.highlightBuilding(id: building.id) }
+            .listRowBackground(model.highlight?.buildingId == building.id ? Color.cyan.opacity(0.15) : nil)
             .swipeActions {
                 Button("Calibrate") { Task { await model.calibrate(from: tap, building: building) } }
                     .tint(.green)
@@ -112,7 +116,8 @@ struct MarkerDetailSheet: View {
             .navigationTitle(marker.title)
             .navigationBarTitleDisplayMode(.inline)
         }
-        .presentationDetents([.medium])
+        .presentationDetents([.fraction(0.4), .medium])
+        .presentationBackgroundInteraction(.enabled(upThrough: .fraction(0.4)))
     }
 }
 

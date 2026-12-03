@@ -132,6 +132,30 @@ struct ARCameraView: UIViewRepresentable {
             model.screenMarkers = projected.compactMap { marker, point in
                 lifts[marker.id].map { ScreenMarker(marker: marker, point: point, lift: $0) }
             }
+
+            projectOutline(view: view, eye: eye, forward: forward, observer: observer, calibration: calibration)
+        }
+
+        /// Projects the selected building's wireframe. All its points are scaled
+        /// towards the eye by the same factor, which leaves the picture unchanged
+        /// but keeps them inside the camera's clip range.
+        private func projectOutline(view: ARView, eye: SIMD3<Float>, forward: SIMD3<Float>, observer: LatLon, calibration: Double) {
+            guard let outline = model.highlight?.outline, let center = outline.center else {
+                if !model.outlineSegments.isEmpty { model.outlineSegments = [] }
+                return
+            }
+            let scale = projectionDistance / Float(max(Geo.distance(from: observer, to: center), 1))
+            func screenPoint(_ v: CameraSpace.Vector) -> CGPoint? {
+                let p = SIMD3<Float>(Float(v.x), Float(v.y), Float(v.z))
+                guard simd_dot(simd_normalize(p), forward) > 0.1 else { return nil } // behind or beside the camera
+                return view.project(eye + p * scale)
+            }
+            model.outlineSegments = outline
+                .segments(from: observer, eyeHeightM: model.eyeHeightM, calibrationDeg: calibration)
+                .compactMap { a, b in
+                    guard let pa = screenPoint(a), let pb = screenPoint(b) else { return nil }
+                    return ScreenSegment(from: pa, to: pb)
+                }
         }
     }
 }

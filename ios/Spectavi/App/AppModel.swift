@@ -56,11 +56,20 @@ final class AppModel {
     /// Markers projected onto the screen, refreshed by the camera view every frame.
     var screenMarkers: [ScreenMarker] = []
 
+    /// The building the user selected, outlined on the camera view.
+    private(set) var highlight: Highlight?
+    /// The outline's edges on screen, refreshed by the camera view every frame.
+    var outlineSegments: [ScreenSegment] = []
+
     // MARK: Presentation
 
     var isShowingSettings = false
     var isPickingLandmark = false
-    var selectedMarker: Marker?
+    var selectedMarker: Marker? {
+        didSet {
+            if case .building(let b)? = selectedMarker?.kind { highlightBuilding(id: b.id) }
+        }
+    }
     var tap: TapResult?
     /// Set while the user is aiming the crosshair at a landmark to calibrate.
     var aimingAt: NearbyBuilding?
@@ -74,6 +83,7 @@ final class AppModel {
     @ObservationIgnored private var fetchedAt = Date.distantPast
     @ObservationIgnored private var fetchedFrom: CLLocation?
     @ObservationIgnored private var isFetching = false
+    @ObservationIgnored private var outlines: [String: BuildingOutline] = [:]
     @ObservationIgnored private var refreshTask: Task<Void, Never>?
 
     private enum Keys {
@@ -223,8 +233,36 @@ final class AppModel {
         Task {
             var done = pending
             do { done.response = try await client.identify(request) } catch { done.error = error.localizedDescription }
-            if tap?.id == pending.id { tap = done } // ignore if the sheet was dismissed or replaced
+            guard tap?.id == pending.id else { return } // the sheet was dismissed or replaced
+            tap = done
+            if let best = done.response?.buildings.first { highlightBuilding(id: best.id) }
         }
+    }
+
+    // MARK: Highlighting a building
+
+    struct Highlight: Equatable {
+        let buildingId: String
+        /// Nil until the footprint arrives from the server.
+        var outline: BuildingOutline?
+    }
+
+    /// Outline a building on the camera view. Footprints are cached for the session.
+    func highlightBuilding(id: String) {
+        guard highlight?.buildingId != id else { return }
+        highlight = Highlight(buildingId: id, outline: outlines[id])
+        outlineSegments = []
+        guard outlines[id] == nil, let client else { return }
+        Task {
+            guard let outline = try? await client.building(id: id).outline else { return }
+            outlines[id] = outline
+            if highlight?.buildingId == id { highlight?.outline = outline }
+        }
+    }
+
+    func clearHighlight() {
+        highlight = nil
+        outlineSegments = []
     }
 
     // MARK: Calibration

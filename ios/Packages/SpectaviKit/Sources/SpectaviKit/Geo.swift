@@ -75,7 +75,7 @@ public enum Geo {
     }
 }
 
-/// The original AISHUD colour bands: red under 1 mile, yellow 1 to 2, green 2 to 3.
+/// Distance colour bands, matching the server: red under 1 mile, yellow 1 to 2, green 2 to 3.
 public enum DistanceBand: String, Codable, Sendable, CaseIterable {
     case red, yellow, green, grey
 
