@@ -1,7 +1,7 @@
 // Contact and social links. Leave a value empty to hide that link.
 const LINKS = {
   github: 'https://github.com/ba5eem',
-  linkedin: '',
+  linkedin: 'https://www.linkedin.com/in/bmissaghi/',
   x: '',
   email: '',   // e.g. 'you@example.com'
   resume: '',  // e.g. '/assets/resume.pdf'

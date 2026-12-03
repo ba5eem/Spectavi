@@ -12,6 +12,9 @@ little JavaScript, with no build step.
   `site/` to Azure Static Web Apps, and gives each pull request a preview URL.
   It needs the repository secret `AZURE_STATIC_WEB_APPS_API_TOKEN`.
 
-The phone screens are mockups until real device screenshots exist. To swap one
+The phone screens are SVG mockups drawn over two Wikimedia Commons photos
+(credited in the footer). `fetch-photos.sh` downloads them into
+`assets/photos/` (git-ignored); run it once before previewing locally. The
+screens are mockups until real device screenshots exist. To swap one
 in, put the PNG in `assets/` and replace that `<svg>` in the Screens section
 with `<img src="/assets/your-shot.png" alt="...">`.
