@@ -4,10 +4,12 @@ import SwiftUI
 /// Top of the screen: location, calibration and server state.
 struct StatusBar: View {
     @Environment(AppModel.self) private var model
+    @Environment(\.dismiss) private var dismiss
 
     var body: some View {
         VStack(spacing: 6) {
             HStack(spacing: 8) {
+                CloseButton { dismiss() }
                 Pill(icon: locationIcon, text: locationText, tint: model.locationStatus == .denied ? .red : .primary)
                 Button { model.isPickingLandmark = true } label: {
                     Pill(icon: model.calibration == nil ? "scope" : "checkmark.seal.fill",
@@ -15,6 +17,9 @@ struct StatusBar: View {
                          tint: model.calibration == nil ? DistanceBand.yellow.color : DistanceBand.green.color)
                 }
                 .disabled(model.aimingAt != nil)
+                if model.demoMode {
+                    Pill(icon: "sparkles", text: "Demo city", tint: .cyan)
+                }
                 Spacer(minLength: 0)
             }
             if case .failed(let message) = model.connection {

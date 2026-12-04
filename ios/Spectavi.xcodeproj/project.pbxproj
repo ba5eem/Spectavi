@@ -222,9 +222,10 @@
 				INFOPLIST_FILE = Config/Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = Spectavi;
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.navigation";
-				INFOPLIST_KEY_NSCameraUsageDescription = "Spectavi labels the buildings and ships in your camera view.";
+				INFOPLIST_KEY_NSCameraUsageDescription = "Spectavi uses the camera to label buildings and ships, measure objects, place creatures and stickers, and take sticker photos.";
 				INFOPLIST_KEY_NSLocalNetworkUsageDescription = "Spectavi connects to your Spectavi server on this network.";
 				INFOPLIST_KEY_NSLocationWhenInUseUsageDescription = "Your location and compass are used to work out what the camera is pointing at.";
+				INFOPLIST_KEY_NSPhotoLibraryAddUsageDescription = "Spectavi saves the photos you take of your AR scenes to your library.";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
@@ -259,9 +260,10 @@
 				INFOPLIST_FILE = Config/Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = Spectavi;
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.navigation";
-				INFOPLIST_KEY_NSCameraUsageDescription = "Spectavi labels the buildings and ships in your camera view.";
+				INFOPLIST_KEY_NSCameraUsageDescription = "Spectavi uses the camera to label buildings and ships, measure objects, place creatures and stickers, and take sticker photos.";
 				INFOPLIST_KEY_NSLocalNetworkUsageDescription = "Spectavi connects to your Spectavi server on this network.";
 				INFOPLIST_KEY_NSLocationWhenInUseUsageDescription = "Your location and compass are used to work out what the camera is pointing at.";
+				INFOPLIST_KEY_NSPhotoLibraryAddUsageDescription = "Spectavi saves the photos you take of your AR scenes to your library.";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;

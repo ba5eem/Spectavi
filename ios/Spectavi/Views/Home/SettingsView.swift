@@ -5,11 +5,18 @@ struct SettingsView: View {
     @Environment(AppModel.self) private var model
     @Environment(\.dismiss) private var dismiss
     @State private var isTesting = false
+    @AppStorage("hasOnboarded") private var hasOnboarded = true
 
     var body: some View {
         @Bindable var model = model
         NavigationStack {
             Form {
+                Section {
+                    Toggle("Demo city", systemImage: "sparkles", isOn: $model.demoMode)
+                } footer: {
+                    Text("Simulated buildings and ships around wherever you are, so you can try Skyline anywhere without a server.")
+                }
+
                 Section {
                     TextField("192.168.1.20:3000", text: $model.serverAddress)
                         .keyboardType(.URL)
@@ -30,7 +37,7 @@ struct SettingsView: View {
                     }
                     .disabled(isTesting)
                 } header: {
-                    Text("Server")
+                    Text("Your server")
                 } footer: {
                     Text("Your Mac's address on this Wi-Fi, a Tailscale address, or an https tunnel URL. See ios/README.md.")
                 }
@@ -46,6 +53,10 @@ struct SettingsView: View {
                 Section("Show") {
                     Toggle("Buildings", systemImage: "building.2.fill", isOn: $model.showBuildings)
                     Toggle("Ships", systemImage: "ferry.fill", isOn: $model.showShips)
+                }
+
+                Section {
+                    Button("Show the welcome screens again") { hasOnboarded = false; dismiss() }
                 }
 
                 Section("Data") {

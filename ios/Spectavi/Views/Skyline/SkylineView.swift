@@ -2,7 +2,7 @@ import ARKit
 import SpectaviKit
 import SwiftUI
 
-struct ContentView: View {
+struct SkylineView: View {
     @Environment(AppModel.self) private var model
 
     var body: some View {

@@ -31,6 +31,19 @@ final class AppModel {
     var showShips: Bool {
         didSet { defaults.set(showShips, forKey: Keys.showShips) }
     }
+    /// Use a simulated city around the user instead of the server.
+    var demoMode: Bool {
+        didSet {
+            defaults.set(demoMode, forKey: Keys.demoMode)
+            demoWorld = demoMode ? position.map { DemoWorld(anchor: $0) } : nil
+            nearby = NearbyResponse()
+            fetchedFrom = nil
+            outlines = [:]
+            calibration = nil
+            clearHighlight()
+            Task { await refreshNearby() }
+        }
+    }
 
     var eyeHeightM: Double { EyeHeight.meters(floor: floor) }
 
@@ -83,6 +96,7 @@ final class AppModel {
     @ObservationIgnored private var fetchedAt = Date.distantPast
     @ObservationIgnored private var fetchedFrom: CLLocation?
     @ObservationIgnored private var isFetching = false
+    @ObservationIgnored private var demoWorld: DemoWorld?
     @ObservationIgnored private var outlines: [String: BuildingOutline] = [:]
     @ObservationIgnored private var refreshTask: Task<Void, Never>?
 
@@ -91,15 +105,25 @@ final class AppModel {
         static let floor = "floor"
         static let showBuildings = "showBuildings"
         static let showShips = "showShips"
+        static let demoMode = "demoMode"
     }
 
     init() {
         let defaults = UserDefaults.standard
         let bundled = Bundle.main.object(forInfoDictionaryKey: "SpectaviServerURL") as? String ?? ""
-        serverAddress = defaults.string(forKey: Keys.server) ?? bundled
+        let server = defaults.string(forKey: Keys.server) ?? bundled
+        serverAddress = server
         floor = max(defaults.integer(forKey: Keys.floor), 1)
         showBuildings = defaults.object(forKey: Keys.showBuildings) as? Bool ?? true
         showShips = defaults.object(forKey: Keys.showShips) as? Bool ?? true
+        // With no server configured, start in demo mode so the app works out of the box.
+        demoMode = defaults.object(forKey: Keys.demoMode) as? Bool ?? server.isEmpty
+    }
+
+    /// The backend in use: the simulated city in demo mode, otherwise the server.
+    var service: (any SpectaviService)? {
+        if demoMode { return demoWorld }
+        return client
     }
 
     var client: SpectaviClient? {
@@ -118,8 +142,6 @@ final class AppModel {
 
     func start() {
         guard refreshTask == nil else { return }
-        if client == nil { isShowingSettings = true }
-
         locationService.onLocation = { [weak self] location in self?.didUpdate(location) }
         locationService.onHeadingAccuracy = { [weak self] accuracy in self?.compassAccuracyDeg = accuracy }
         locationService.onAuthorization = { [weak self] status in self?.didChangeAuthorization(status) }
@@ -145,16 +167,17 @@ final class AppModel {
     private func didUpdate(_ newLocation: CLLocation) {
         location = newLocation
         locationStatus = .ok
+        if demoMode, demoWorld == nil, let position { demoWorld = DemoWorld(anchor: position) }
         if let from = fetchedFrom, newLocation.distance(from: from) < 75 { return }
         Task { await refreshNearby() }
     }
 
     func refreshNearby() async {
-        guard let client, let location, let position, !isFetching else { return }
+        guard let service, let location, let position, !isFetching else { return }
         isFetching = true
         defer { isFetching = false }
         do {
-            nearby = try await client.nearby(at: position, radiusM: 2000, limit: 40)
+            nearby = try await service.nearby(at: position, radiusM: 2000, shipRadiusM: nil, limit: 40)
             fetchedAt = .now
             fetchedFrom = location
             connection = .ok
@@ -215,8 +238,8 @@ final class AppModel {
 
     /// The user tapped empty camera view. `direction` is the tap's ray in the AR frame.
     func identify(direction: CameraSpace.Vector) {
-        guard let client, let position else {
-            tap = TapResult(rawBearingDeg: 0, error: client == nil ? "Set a server address first." : "Waiting for your location.")
+        guard let service, let position else {
+            tap = TapResult(rawBearingDeg: 0, error: position == nil ? "Waiting for your location." : "Set a server address in Settings, or turn on Demo mode.")
             return
         }
         let raw = CameraSpace.rawBearing(of: direction)
@@ -232,7 +255,7 @@ final class AppModel {
         tap = pending
         Task {
             var done = pending
-            do { done.response = try await client.identify(request) } catch { done.error = error.localizedDescription }
+            do { done.response = try await service.identify(request) } catch { done.error = error.localizedDescription }
             guard tap?.id == pending.id else { return } // the sheet was dismissed or replaced
             tap = done
             if let best = done.response?.buildings.first { highlightBuilding(id: best.id) }
@@ -252,9 +275,9 @@ final class AppModel {
         guard highlight?.buildingId != id else { return }
         highlight = Highlight(buildingId: id, outline: outlines[id])
         outlineSegments = []
-        guard outlines[id] == nil, let client else { return }
+        guard outlines[id] == nil, let service else { return }
         Task {
-            guard let outline = try? await client.building(id: id).outline else { return }
+            guard let outline = try? await service.building(id: id).outline else { return }
             outlines[id] = outline
             if highlight?.buildingId == id { highlight?.outline = outline }
         }
@@ -289,9 +312,9 @@ final class AppModel {
     }
 
     private func calibrate(buildingId: String, name: String, measuredDeg: Double) async {
-        guard let client, let position else { return }
+        guard let service, let position else { return }
         do {
-            let r = try await client.calibrate(CalibrateRequest(position: position, buildingId: buildingId, measuredHeadingDeg: measuredDeg))
+            let r = try await service.calibrate(CalibrateRequest(position: position, buildingId: buildingId, measuredHeadingDeg: measuredDeg))
             calibration = HeadingCalibration(offsetDeg: r.offsetDeg, landmarkName: name)
             calibrationError = nil
         } catch {
