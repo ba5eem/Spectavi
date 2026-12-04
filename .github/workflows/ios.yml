@@ -1,0 +1,35 @@
+name: ios
+on:
+  push:
+    paths: ["ios/**", ".github/workflows/ios.yml"]
+  pull_request:
+    paths: ["ios/**", ".github/workflows/ios.yml"]
+
+jobs:
+  # The core package has no Apple-only dependencies, so its tests run on Linux.
+  kit-tests:
+    runs-on: ubuntu-latest
+    container: swift:6.1-noble
+    defaults:
+      run:
+        working-directory: ios/Packages/SpectaviKit
+    steps:
+      - uses: actions/checkout@v4
+      - run: swift test
+
+  # Compile the app for a real iPhone without signing, to catch build errors.
+  app-build:
+    runs-on: macos-15
+    defaults:
+      run:
+        working-directory: ios
+    steps:
+      - uses: actions/checkout@v4
+      - run: xcodebuild -version
+      - run: >
+          xcodebuild build
+          -project Spectavi.xcodeproj -scheme Spectavi
+          -destination 'generic/platform=iOS'
+          -derivedDataPath build
+          CODE_SIGNING_ALLOWED=NO
+          | tee build.log | grep -E "error:|warning:|BUILD (SUCCEEDED|FAILED)" ; exit ${PIPESTATUS[0]}

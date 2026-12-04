@@ -25,7 +25,7 @@ describe('geo', () => {
     expect(rayHeightAt(100, 1.6, 10)).toBeCloseTo(1.6 + 100 * Math.tan(Math.PI / 18), 2);
   });
 
-  it('uses the original AISHUD colour bands', () => {
+  it('uses the distance colour bands', () => {
     expect(distanceBand(800)).toBe('red');
     expect(distanceBand(2000)).toBe('yellow');
     expect(distanceBand(4000)).toBe('green');

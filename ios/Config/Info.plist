@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<!-- Merged with the keys Xcode generates from the INFOPLIST_KEY_* build settings. -->
+	<key>SpectaviServerURL</key>
+	<string>$(SPECTAVI_SERVER_URL)</string>
+	<key>NSAppTransportSecurity</key>
+	<dict>
+		<!-- Lets the app reach a development server over plain http on the local network. -->
+		<key>NSAllowsLocalNetworking</key>
+		<true/>
+	</dict>
+</dict>
+</plist>

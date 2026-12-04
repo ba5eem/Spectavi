@@ -68,7 +68,7 @@ export function horizonDistance(eyeHeightM: number): number {
   return Math.sqrt((2 * EARTH_RADIUS_M * Math.max(eyeHeightM, 0)) / (1 - 0.13));
 }
 
-/** Original AISHUD colour bands: red < 1 mile, yellow 1-2, green 2-3, grey beyond. */
+/** Distance colour bands: red < 1 mile, yellow 1-2, green 2-3, grey beyond. */
 export type Band = 'red' | 'yellow' | 'green' | 'grey';
 export function distanceBand(meters: number): Band {
   const miles = meters / 1609.344;

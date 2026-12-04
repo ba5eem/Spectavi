@@ -7,6 +7,7 @@ import { destination } from '../src/geo.js';
 import { calibrate, identify } from '../src/identify.js';
 import { upsertVessel } from '../src/ais/aisstream.js';
 import { buildApp } from '../src/app.js';
+import { nearby } from '../src/nearby.js';
 
 const url = process.env.TEST_DATABASE_URL;
 const origin = { lat: 10.3, lon: 124.0 };
@@ -82,6 +83,28 @@ describe.skipIf(!url)('identify against PostGIS', () => {
   it('calibration returns the compass offset', async () => {
     const c = await calibrate(pool, { ...origin, buildingId: 'north', measuredHeadingDeg: 352 });
     expect(c!.offsetDeg).toBeCloseTo(8, 0);
+  });
+
+  it('lists named buildings and nearby ships as markers', async () => {
+    const r = await nearby(pool, { ...origin, radiusM: 1000 });
+    const ids = r.buildings.map((b) => b.id);
+    expect(ids).toEqual(['tower', 'north', 'shop']); // largest first, unnamed and own building skipped
+    expect(r.buildings[0]).toMatchObject({ name: 'Harbour Tower', band: 'red' });
+    expect(r.buildings[0].bearingDeg).toBeCloseTo(90, 0);
+    const jet = r.ships.find((s) => s.name === 'OCEAN JET 8')!;
+    expect(r.ships).toHaveLength(2);
+    expect(jet).toMatchObject({ category: 'Passenger ship', band: 'yellow' });
+    expect(jet.bearingDeg).toBeCloseTo(270, 0);
+  });
+
+  it('serves /nearby over HTTP with validation', async () => {
+    const app = buildApp(pool);
+    const ok = await app.inject({ method: 'GET', url: `/nearby?lat=${origin.lat}&lon=${origin.lon}&limit=1` });
+    expect(ok.statusCode).toBe(200);
+    expect(ok.json().buildings).toHaveLength(1);
+    const bad = await app.inject({ method: 'GET', url: '/nearby?lat=10' });
+    expect(bad.statusCode).toBe(400);
+    await app.close();
   });
 
   it('serves /identify over HTTP with validation', async () => {
