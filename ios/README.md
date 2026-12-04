@@ -6,8 +6,22 @@ labels, coloured by distance: **red** under 1 mile,
 else and the server works out what you are pointing at.
 
 Requires iOS 17 and an iPhone with ARKit (any iPhone from the last several
-years). Built with SwiftUI, ARKit, RealityKit and Core Location; no third-party
-dependencies.
+years). Built with SwiftUI, ARKit, RealityKit, Vision and Core Location; no
+third-party dependencies and no 3D asset files.
+
+## Modes
+
+| Mode | What it does | How |
+| --- | --- | --- |
+| **Skyline** | Labels buildings and ships, outlines the one you select | GPS + ARKit gravity-and-heading frame, server raycast, one-tap calibration |
+| **Room** | Tap a real object (sofa, chair, car) and it gets a measured 3D grid box | Vision foreground segmentation for the silhouette, ARKit feature points and planes for depth, `BoxFit` in SpectaviKit; works without LiDAR |
+| **Play** | Kid-friendly creatures to drop on tables and floors; tap to make them jump | Procedural RealityKit models with looping animations and gestures |
+| **Stickers** | Cut a person out of a photo and place them life-size, e.g. on the sofa | Vision subject lifting, Core Image sticker border, textured RealityKit standee |
+
+**Demo city** (Settings, on by default when no server is set) surrounds you
+with simulated buildings and moving ships, so Skyline works anywhere. It
+implements the same `SpectaviService` protocol as the real API client.
+Every AR mode has a shutter button that saves the scene to Photos.
 
 ## How it works
 
@@ -50,10 +64,13 @@ selected building ► wireframe outline ◄─────── GET  /buildings
 
 | Path | What it is |
 | --- | --- |
-| `Packages/SpectaviKit` | Platform-independent core: geodesy, AR-frame math, calibration, label de-cluttering, typed API client. No UIKit or ARKit, so `swift test` runs on Linux in CI. |
+| `Packages/SpectaviKit` | Platform-independent core: geodesy, AR-frame math, calibration, label de-cluttering, object box fitting, demo city, typed API client. No UIKit or ARKit, so `swift test` runs on Linux in CI. |
+| `Spectavi/Views/Home` | Home screen, walkthrough, How it works, Why Spectavi, Settings |
+| `Spectavi/Modes` | Room, Play and Stickers modes |
+| `Spectavi/AR` | Shared ARKit scene controller, grid wireframes, capture button |
 | `Spectavi/App` | `AppModel` (observable app state, refresh loop, identify and calibrate flows) and marker types |
 | `Spectavi/Camera` | `ARCameraView` (ARKit session, per-frame projection, tap rays) and `LocationService` |
-| `Spectavi/Views` | SwiftUI: marker overlay, status and bottom bars, result and detail sheets, landmark picker, settings |
+| `Spectavi/Views/Skyline` | Skyline mode: marker overlay, status and bottom bars, result and detail sheets, landmark picker |
 | `Config` | `Base.xcconfig` (shared settings) and your git-ignored `Local.xcconfig` |
 
 ## Build to your iPhone
